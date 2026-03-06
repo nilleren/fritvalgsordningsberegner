@@ -1,0 +1,613 @@
+﻿<!doctype html>
+<html lang="da">
+  <link rel="stylesheet" href="style.css">
+
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo" style="padding:0; background:none;">
+      <img src="ETFlogo.svg" alt="ETF Logo" style="width:80px; height:80px; display:block; border-radius:12px;">
+    </div>
+    <div>
+      <h1>Hvad betyder fritvalgsordningen for dig?</h1>
+      <p class="sub">Fritvalgsberegner: løn, pension og frihed</p>
+    </div>
+  </div>
+
+  <!-- ===== TRIN 1: Dine oplysninger ===== -->
+  <div id="step1" class="stepView stepView--active">
+    <div class="card" style="max-width:680px; margin:0 auto;">
+      <h2>Dine oplysninger</h2>
+
+      <div class="row cols2">
+        <div>
+          <label for="maanedsloen">Månedsløn (kr.)</label>
+          <input id="maanedsloen" type="number" min="0" step="100" value="38000">
+        </div>
+
+        <div>
+          <label for="sektor">Sektor</label>
+          <select id="sektor">
+            <option value="kommune">Kommune</option>
+            <option value="region">Region</option>
+            <option value="stat">Stat</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="advToggle" id="advToggleBtn" aria-expanded="false" aria-controls="advPanel">
+        Avanceret
+        <span class="advArrow" id="advArrow">&#9660;</span>
+      </button>
+
+      <div id="advPanel" class="advPanel" hidden>
+        <div class="row cols3">
+          <div>
+            <label for="ferietype">Ferieform</label>
+            <select id="ferietype">
+              <option value="feriemedloen">Ferie med løn (månedligt 2,42%)</option>
+              <option value="feriegodtgoerelse">Feriegodtgørelse (månedligt 0,92%)</option>
+            </select>
+            <div class="tiny muted">Aftalen opererer med to satser afhængig af ferieform.</div>
+          </div>
+
+          <div>
+            <label for="beskGrad">Beskæftigelsesgrad</label>
+            <select id="beskGrad">
+              <option value="1.00">1,00 (fuldtid)</option>
+              <option value="0.93">0,93</option>
+              <option value="0.80">0,80</option>
+              <option value="0.75">0,75</option>
+              <option value="0.50">0,50</option>
+            </select>
+            <div class="tiny muted">Bruges til at beregne timer/værdi af fridage.</div>
+          </div>
+
+          <div>
+            <label for="monthsEmployed">Måneder ansat i året</label>
+            <input id="monthsEmployed" type="number" min="0" max="12" step="1" value="12">
+            <div class="tiny muted">Påvirker januar-indbetalingen (2,35% pr. måneds beskæftigelse).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="toggle" style="margin-top:10px;">
+        <input id="harFritvalgsdag" type="checkbox" checked>
+        <div>
+          <div style="color:var(--etf-green-dark)">Jeg har ret til en fritvalgsdag</div>
+        </div>
+      </div>
+
+      <div class="toggle" style="margin-top:10px;">
+        <input id="flytPension" type="checkbox">
+        <div>
+          <div style="color:var(--etf-green-dark)">Jeg ønsker at flytte midler fra pension til fritvalg</div>
+        </div>
+      </div>
+
+      <div id="flytDetails" style="display:none; margin-top:10px;">
+        <div>
+          <label for="pensionPct">Din pensionsprocent i dag (%)</label>
+          <input id="pensionPct" type="number" min="0" step="0.1" value="19.92">
+          <div class="tiny muted">Flytning kan kun ske af den del, der ligger over 15%.</div>
+        </div>
+
+
+        <div class="row cols2">
+          <div>
+            <label for="flytPP">Hvor mange procentpoint vil du flytte?</label>
+            <input id="flytPP" type="number" min="0" step="0.1" value="0.0">
+            <div class="tiny muted">Begrænses automatisk til "pension over 15%".</div>
+          </div>
+          <div class="note">
+            <div class="tiny"><b>Bemærk:</b> Fritvalgskontoen er ikke pensionsgivende. Flytter du fra pension til fritvalg, falder pensionsindbetalingen tilsvarende.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toggle" style="margin-top:10px;">
+        <input id="erSenior" type="checkbox">
+        <div>
+          <div style="color:var(--etf-green-dark)">Jeg er omfattet af seniorbestemmelse</div>
+        </div>
+      </div>
+
+      <div id="seniorDetails" style="display:none; margin-top:10px;">
+
+      <div class="row cols2">
+        <div id="seniorBox">
+          <label for="seniorPct">Årligt seniorbidrag</label>
+          <select id="seniorPct">
+            <option value="0.0094">0,94%</option>
+            <option value="0.0125">1,25%</option>
+            <option value="0.0150">1,50%</option>
+            <option value="0.0188">1,88%</option>
+          </select>
+          <div class="tiny muted">Beregnes på samme grundlag som løn (forenklet).</div>
+        </div>
+      </div>
+
+      <div id="seniorDaysBox" class="row cols2" style="margin-top:6px;">
+        <div>
+          <label for="seniorDays">Antal seniorfridage (0–24)</label>
+          <input id="seniorDays" type="number" min="0" max="24" step="1" value="12" disabled>
+          <div class="tiny muted">Aftalen angiver typisk 12–24 dage afhængig af gruppe. Brug 0 hvis det ikke gælder dig.</div>
+        </div>
+        <div>
+          <label>Hvad vil du gøre med seniorfridagene?</label>
+          <div class="radioRow">
+            <label class="radioCard"><input type="radio" name="seniorUse" value="fri" checked> <div><b>Holde fri</b><div class="tiny muted">Fridage (timer) – finansieres af fritvalg.</div></div></label>
+            <label class="radioCard"><input type="radio" name="seniorUse" value="udbetal"> <div><b>Udbetal</b><div class="tiny muted">Som løn (før skat).</div></div></label>
+            <label class="radioCard"><input type="radio" name="seniorUse" value="pension"> <div><b>Pension</b><div class="tiny muted">Indbetal som ekstra pension.</div></div></label>
+          </div>
+        </div>
+      </div>
+
+      </div><!-- /seniorDetails -->
+
+      <div class="hr"></div>
+
+      <div class="actionsRow">
+        <button type="button" id="calcBtn">Beregn</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== TRIN 2: Overblik ===== -->
+  <div id="step2" class="stepView" hidden>
+    <div class="card" style="max-width:680px; margin:0 auto;">
+
+      <h2>Overblik</h2>
+      <div style="margin-top:-4px; margin-bottom:12px;">
+        Her ser du dine beregnede indbetalinger baseret på de oplysninger, du har indtastet.
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <div style="color: rgb(0, 60, 11); font-weight:650;">Indbetalinger til fritvalg</div>
+        <div  style="margin-top:6px;">
+          <div>Januar-bidrag (2,35%): <b id="aarligtBid">0 kr.</b></div>
+          <div><span id="maanedligtLabel">Månedligt bidrag</span>: <b id="maanedligtBid">0 kr.</b></div>
+          <div id="pensionFlyttetRad" style="display:none">Flyttet fra pension → fritvalg (pr. måned): <b id="pensionTilFritvalg">0 kr.</b></div>
+          <div id="seniorBidRad" style="display:none">Seniorbidrag (årligt): <b id="seniorBid">0 kr.</b></div>
+          <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(0, 86, 16, 0.18);"><b>Samlet fritvalg (årligt): <span id="samletAar">0 kr.</span></b></div>
+        </div>
+      </div>
+
+      <hr style="margin-top:30px;"/>
+      <div class="step2Hint" style="margin-bottom:12px;">
+        <div>Du har mulighed for at fordele pengene til frihed, løn og pension.</div>
+      </div>
+
+      <div class="actionsRow actionsRow--split" style="margin-top:14px;">
+        <button type="button" id="backBtn" class="secondaryBtn">Tilbage til dine oplysninger</button>
+        <button type="button" id="continueBtn">Fortsæt</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== TRIN 3: Valg og resultat ===== -->
+  <div id="step3" class="stepView" hidden>
+    <div class="card" style="max-width:680px; margin:0 auto;">
+
+      <h2>Dine valgmuligheder</h2>
+
+      <div style="margin-top:12px;">
+        <label id="baseDaysFriLabel" for="baseDaysFri">Hvor mange af de 5 fritvalgsfridage ønsker du at holde fri?</label>
+        <input id="baseDaysFri" type="number" min="0" max="5" step="1" value="5">
+        <div class="tiny muted">De valgte fridage finansieres fra fritvalgskontoen.</div>
+      </div>
+
+      <div class="hr"></div>
+
+      <h2>Fordeling af det månedlige bidrag</h2>
+
+      <div class="row cols2" style="margin-top:10px;">
+        <div class="rangeWrap">
+          <div class="rangeMeta">
+            <div><b>Udbetales som løn</b> <span class="badge" id="pctUdbetalBadge">0%</span></div>
+            <div class="tiny muted">Beløb: <b id="udbetalMnd">0 kr.</b></div>
+          </div>
+          <input id="pctUdbetal" type="range" min="0" max="100" step="1" value="0">
+        </div>
+
+        <div class="rangeWrap">
+          <div class="rangeMeta">
+            <div><b>Indbetales til pension</b> <span class="badge" id="pctTilPensionBadge">0%</span></div>
+            <div class="tiny muted">Beløb: <b id="tilPensionMnd">0 kr.</b></div>
+          </div>
+          <input id="pctTilPension" type="range" min="0" max="100" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <h2>Resultat</h2>
+
+      <div class="kpiGrid">
+        <div class="kpi">
+          <div class="k">Udbetalt som løn (pr. måned)</div>
+          <div class="v" id="udbetalAar">0 kr.</div>
+        </div>
+        <div class="kpi">
+          <div class="k">Ekstra pension (pr. måned)</div>
+          <div class="v" id="ekstraPensionAar">0 kr.</div>
+        </div>
+        <div class="kpi">
+          <div class="k">Frihed (timer/år)</div>
+          <div class="v" id="friTimer">0,0 timer</div>
+          <div class="s tiny muted">Hvis du vælger "Holde fri".</div>
+        </div>
+        <div class="kpi">
+          <div class="k">Fritvalgskonto ved årets udgang</div>
+          <div class="v" id="kontoSlut">0 kr.</div>
+          <div class="s tiny muted">Efter fridage holdt som frihed.</div>
+        </div>
+      </div>
+
+      <div class="actionsRow" style="margin-top:14px;">
+        <button type="button" id="back2Btn" class="secondaryBtn">Tilbage til overblik</button>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+(function () {
+  // Grundsatser (forenklet ud fra aftaletekst)
+  const ARLIG_PCT = 0.0235;           // januar-bidrag pr. måneds beskæftigelse
+  const MND_PCT_FERIE_MED_LOEN = 0.0242;
+  const MND_PCT_FERIEGODTG = 0.0092;
+  const MND_PCT_KOMMUNE_EKSTRA = 0.0232; // kan slås fra i UI
+  const MND_PCT_REGION_EKSTRA = 0.0185; // regionalt tillæg (fast)
+  const MND_PCT_STAT = 0.0094;          // statslig sats (fast)
+
+  const BASE_DAYS = 5;
+  const HOURS_PER_DAY_FULLTIME = 7.4;
+  const NORM_HOURS_PER_MONTH_FULLTIME = 160.33;
+
+  const fmt = (n) => new Intl.NumberFormat('da-DK', {
+    style:'currency', currency:'DKK', maximumFractionDigits:0
+  }).format(isFinite(n) ? n : 0);
+
+  function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+  function round1(x) { return Math.round(x * 10) / 10; }
+
+  function getRadio(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : null;
+  }
+
+  function showResultsStep() {
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    calc();
+    step1.classList.add('step-leave');
+    setTimeout(() => {
+      step1.hidden = true;
+      step1.classList.remove('step-leave', 'step-enter', 'stepView--active');
+      step2.hidden = false;
+      step2.classList.add('step-enter', 'stepView--active');
+    }, 280);
+  }
+
+  function showStep3() {
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+    calc();
+    step2.classList.add('step-leave');
+    setTimeout(() => {
+      step2.hidden = true;
+      step2.classList.remove('step-leave', 'step-enter', 'stepView--active');
+      step3.hidden = false;
+      step3.classList.add('step-enter', 'stepView--active');
+    }, 280);
+  }
+
+  function showStep2FromStep3() {
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+    step3.classList.add('step-leave');
+    setTimeout(() => {
+      step3.hidden = true;
+      step3.classList.remove('step-leave', 'step-enter', 'stepView--active');
+      step2.hidden = false;
+      step2.classList.add('step-enter', 'stepView--active');
+    }, 280);
+  }
+
+  function showInputStep() {
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    step2.classList.add('step-leave');
+    setTimeout(() => {
+      step2.hidden = true;
+      step2.classList.remove('step-leave', 'step-enter', 'stepView--active');
+      step1.hidden = false;
+      step1.classList.add('step-enter', 'stepView--active');
+    }, 280);
+  }
+
+  function toggleSeniorUI() {
+    const on = document.getElementById('erSenior').checked;
+    document.getElementById('seniorDetails').style.display = on ? '' : 'none';
+    document.getElementById('seniorBidRad').style.display = on ? '' : 'none';
+  }
+
+  function toggleFritvalgsDagUI() {
+    const on = document.getElementById('harFritvalgsdag').checked;
+    const maxDays = on ? 6 : 5;
+    const input = document.getElementById('baseDaysFri');
+    input.max = String(maxDays);
+    document.getElementById('baseDaysFriLabel').textContent =
+      `Hvor mange af de ${maxDays} fritvalgsfridage ønsker du at holde fri?`;
+    if (Number(input.value) > maxDays) input.value = String(maxDays);
+  }
+
+  function toggleFlytUI() {
+    const on = document.getElementById('flytPension').checked;
+    document.getElementById('flytDetails').style.display = on ? '' : 'none';
+    const pensionDetaljerSektion = document.getElementById('pensionDetaljerSektion');
+    if (pensionDetaljerSektion) {
+      pensionDetaljerSektion.style.display = on ? '' : 'none';
+    }
+    document.getElementById('pensionFlyttetRad').style.display = on ? '' : 'none';
+    if (!on) document.getElementById('flytPP').value = '0.0';
+  }
+
+  function enforcePctSliders() {
+    // Sørg for at pctUdbetal + pctTilPension <= 100
+    let u = Number(document.getElementById('pctUdbetal').value || 0);
+    let p = Number(document.getElementById('pctTilPension').value || 0);
+
+    if (u + p > 100) {
+      // Træk i det senest ændrede slider (vi bruger data-last-changed)
+      const last = document.body.getAttribute('data-last-changed') || 'pctTilPension';
+      if (last === 'pctUdbetal') {
+        u = 100 - p;
+        document.getElementById('pctUdbetal').value = String(clamp(u, 0, 100));
+      } else {
+        p = 100 - u;
+        document.getElementById('pctTilPension').value = String(clamp(p, 0, 100));
+      }
+    }
+
+    document.getElementById('pctUdbetalBadge').textContent = `${u}%`;
+    document.getElementById('pctTilPensionBadge').textContent = `${p}%`;
+  }
+
+  function calc() {
+    const maanedsloen = Number(document.getElementById('maanedsloen').value || 0);
+    const besk = Number(document.getElementById('beskGrad').value || 1);
+    const pensionPct = Number(document.getElementById('pensionPct').value || 0);
+    const sektor = document.getElementById('sektor').value;
+    const ferietype = document.getElementById('ferietype').value;
+    const monthsEmployed = clamp(Number(document.getElementById('monthsEmployed').value || 12), 0, 12);
+
+
+    // månedssats afhænger af sektor og ferieform
+    const baseMndPct = (sektor === 'stat')
+      ? MND_PCT_STAT
+      : (ferietype === 'feriegodtgoerelse') ? MND_PCT_FERIEGODTG : MND_PCT_FERIE_MED_LOEN;
+    const kommuneExtraPct = (sektor === 'kommune') ? MND_PCT_KOMMUNE_EKSTRA : 0;
+    const regionExtraPct = (sektor === 'region') ? MND_PCT_REGION_EKSTRA : 0;
+    const mndPct = baseMndPct + kommuneExtraPct + regionExtraPct;
+
+    // labels
+    const lbl = document.getElementById('maanedligtLabel');
+    const pctTxt = (mndPct * 100).toFixed(2).replace('.', ',');
+    lbl.textContent = `Månedligt bidrag (${pctTxt}%)`;
+
+    // Indbetalinger
+    const aarligtBid = maanedsloen * monthsEmployed * ARLIG_PCT; // 2,35% pr. måneds beskæftigelse
+    const maanedligtBid = maanedsloen * mndPct;
+
+    // Senior: årligt bidrag
+    const erSenior = document.getElementById('erSenior').checked;
+    const seniorPct = Number(document.getElementById('seniorPct').value || 0);
+    const seniorBid = erSenior ? (maanedsloen * 12 * seniorPct) : 0;
+
+    // Flytning af pension over 15%
+    const flytOn = document.getElementById('flytPension').checked;
+    const over15pp = Math.max(0, pensionPct - 15);
+
+    let flytPP = Number(document.getElementById('flytPP').value || 0);
+    flytPP = round1(flytPP);
+    flytPP = clamp(flytPP, 0, round1(over15pp));
+    // skriv korrigeret tilbage
+    const current = Number(document.getElementById('flytPP').value || 0);
+    if (round1(current) !== flytPP) document.getElementById('flytPP').value = flytPP.toFixed(1);
+
+    // hvis pension <= 15, slå flyt fra
+    if (over15pp <= 0 && flytOn) {
+      document.getElementById('flytPension').checked = false;
+      toggleFlytUI();
+      flytPP = 0;
+    }
+
+    const pensionTilFritvalgMnd = (document.getElementById('flytPension').checked) ? (maanedsloen * (flytPP / 100)) : 0;
+    const pensionPctEfter = pensionPct - ((document.getElementById('flytPension').checked) ? flytPP : 0);
+    const pensionEfterMnd = maanedsloen * (pensionPctEfter / 100);
+
+    // Total fritvalg-indbetaling årligt
+    const samletAarInd = aarligtBid + (maanedligtBid * 12) + (pensionTilFritvalgMnd * 12) + seniorBid;
+    const samletMndInd = samletAarInd / 12;
+
+    // Fridage: værdi/timeberegning
+    const timerPrDag = HOURS_PER_DAY_FULLTIME * besk;
+    const normMnd = NORM_HOURS_PER_MONTH_FULLTIME * besk;
+    const timePris = normMnd > 0 ? (maanedsloen / normMnd) : 0;
+    const prisPrDag = timePris * timerPrDag;
+
+    // Månedligt løbende bidrag (det sliderne fordeler)
+    const løbendeMnd = maanedligtBid + pensionTilFritvalgMnd;
+
+    // Fordeling af månedligt bidrag
+    enforcePctSliders();
+    const pctU = Number(document.getElementById('pctUdbetal').value || 0);
+    const pctP = Number(document.getElementById('pctTilPension').value || 0);
+    const pctH = clamp(100 - pctU - pctP, 0, 100);
+
+    const udbetalMnd = løbendeMnd * (pctU / 100);
+    const tilPensionMnd = løbendeMnd * (pctP / 100);
+    const hensatMnd = løbendeMnd * (pctH / 100);
+
+    document.getElementById('udbetalMnd').textContent = fmt(udbetalMnd);
+    document.getElementById('tilPensionMnd').textContent = fmt(tilPensionMnd);
+
+    const seniorUse = getRadio('seniorUse');
+    const seniorDays = erSenior ? clamp(Number(document.getElementById('seniorDays').value || 0), 0, 24) : 0;
+    const seniorDaysValue = seniorDays * prisPrDag;
+
+    let friTimer = 0;
+    let udbetalMndResult = udbetalMnd;
+    let ekstraPensionMndResult = tilPensionMnd;
+    // Kontoen: hensættet månedsbidrag + januar-bidrag + seniorbidrag, minus fridagenes kostpris
+    let hensatAar = (hensatMnd * 12) + aarligtBid + seniorBid;
+
+    // Antal fritvalgsfridage holdt som fri må ikke kunne gøre kontoen negativ.
+    const harFritvalgsdag = document.getElementById('harFritvalgsdag').checked;
+    const maxBaseDays = harFritvalgsdag ? 6 : BASE_DAYS;
+    const hensatAarFoerBaseDays = (seniorUse === 'fri') ? (hensatAar - seniorDaysValue) : hensatAar;
+    const maxBySaldo = (prisPrDag > 0)
+      ? Math.floor(Math.max(0, hensatAarFoerBaseDays) / prisPrDag)
+      : maxBaseDays;
+    const maxSelectableBaseDays = clamp(Math.min(maxBaseDays, maxBySaldo), 0, maxBaseDays);
+    const baseDaysInput = document.getElementById('baseDaysFri');
+    baseDaysInput.max = String(maxSelectableBaseDays);
+
+    if (Number(baseDaysInput.value || 0) > maxSelectableBaseDays) {
+      baseDaysInput.value = String(maxSelectableBaseDays);
+    }
+
+    const baseDaysFri = clamp(Number(baseDaysInput.value || 0), 0, maxSelectableBaseDays);
+    const friDaysCost = baseDaysFri * prisPrDag;
+    friTimer = baseDaysFri * timerPrDag;
+
+    // Senior dage
+    if (erSenior && seniorDays > 0) {
+      if (seniorUse === 'fri') {
+        friTimer += seniorDays * timerPrDag;
+        hensatAar -= seniorDaysValue;
+      } else if (seniorUse === 'udbetal') {
+        udbetalMndResult += seniorDaysValue / 12;
+      } else if (seniorUse === 'pension') {
+        ekstraPensionMndResult += seniorDaysValue / 12;
+      }
+    }
+
+    // Konto-estimat: efter fridage og evt. senior-frihed
+    const kontoSlut = hensatAar - friDaysCost;
+
+    // Outputs (KPIs)
+    document.getElementById('samletAar').textContent = fmt(samletAarInd);
+
+    document.getElementById('udbetalAar').textContent = fmt(udbetalMndResult);
+    document.getElementById('ekstraPensionAar').textContent = fmt(ekstraPensionMndResult);
+    document.getElementById('friTimer').textContent = `${friTimer.toFixed(1).replace('.', ',')} timer`;
+    document.getElementById('kontoSlut').textContent = fmt(kontoSlut);
+
+    // Detaljer
+    document.getElementById('aarligtBid').textContent = fmt(aarligtBid);
+    document.getElementById('maanedligtBid').textContent = fmt(maanedligtBid);
+    document.getElementById('pensionTilFritvalg').textContent = fmt(pensionTilFritvalgMnd);
+    document.getElementById('seniorBid').textContent = fmt(seniorBid);
+
+    const pensionPctEfterEl = document.getElementById('pensionPctEfter');
+    if (pensionPctEfterEl) {
+      pensionPctEfterEl.textContent = `${pensionPctEfter.toFixed(2).replace('.', ',')}%`;
+    }
+    const pensionEfterMndEl = document.getElementById('pensionEfterMnd');
+    if (pensionEfterMndEl) {
+      pensionEfterMndEl.textContent = fmt(pensionEfterMnd);
+    }
+  }
+
+  // events
+
+  document.getElementById('calcBtn').addEventListener('click', showResultsStep);
+  document.getElementById('backBtn').addEventListener('click', showInputStep);
+  document.getElementById('continueBtn').addEventListener('click', showStep3);
+  document.getElementById('back2Btn').addEventListener('click', showStep2FromStep3);
+
+
+  document.getElementById('maanedsloen').addEventListener('input', calc);
+  document.getElementById('sektor').addEventListener('change', function() {
+    const sektor = this.value;
+    const pensionInput = document.getElementById('pensionPct');
+    if (sektor === 'region') {
+      pensionInput.value = '18.75';
+    } else if (sektor === 'stat') {
+      pensionInput.value = '18.07';
+    } else {
+      pensionInput.value = '19.92';
+    }
+    calc();
+  });
+  document.getElementById('ferietype').addEventListener('change', calc);
+  document.getElementById('beskGrad').addEventListener('change', calc);
+  document.getElementById('monthsEmployed').addEventListener('input', calc);
+
+  document.getElementById('pensionPct').addEventListener('input', calc);
+  document.getElementById('flytPension').addEventListener('change', () => { toggleFlytUI(); calc(); });
+  document.getElementById('flytPP').addEventListener('input', calc);
+
+  document.getElementById('harFritvalgsdag').addEventListener('change', function () {
+    if (this.checked) {
+      document.getElementById('erSenior').checked = false;
+      toggleSeniorUI();
+    }
+    toggleFritvalgsDagUI();
+    calc();
+  });
+
+  document.getElementById('erSenior').addEventListener('change', function () {
+    if (this.checked) {
+      document.getElementById('harFritvalgsdag').checked = false;
+      toggleFritvalgsDagUI();
+    }
+    toggleSeniorUI();
+    calc();
+  });
+  document.getElementById('seniorPct').addEventListener('change', calc);
+  document.getElementById('seniorDays').addEventListener('input', calc);
+
+  document.getElementById('baseDaysFri').addEventListener('input', calc);
+  document.querySelectorAll('input[name="seniorUse"]').forEach(el => el.addEventListener('change', calc));
+
+  document.getElementById('pctUdbetal').addEventListener('input', () => {
+    document.body.setAttribute('data-last-changed', 'pctUdbetal');
+    calc();
+  });
+  document.getElementById('pctTilPension').addEventListener('input', () => {
+    document.body.setAttribute('data-last-changed', 'pctTilPension');
+    calc();
+  });
+
+
+  // Avanceret toggle
+  document.getElementById('advToggleBtn').addEventListener('click', function () {
+    const panel = document.getElementById('advPanel');
+    const arrow = document.getElementById('advArrow');
+    const isOpen = !panel.hidden;
+    panel.hidden = isOpen;
+    arrow.classList.toggle('open', !isOpen);
+    this.setAttribute('aria-expanded', String(!isOpen));
+  });
+
+  // init
+  toggleSeniorUI();
+  toggleFlytUI();
+  toggleFritvalgsDagUI();
+  enforcePctSliders();
+  setTimeout(calc, 0);
+})();
+</script>
+
+</body>
+</html>
